@@ -46,6 +46,10 @@
             Đăng xuất thành công!
         </div>
         
+        <div th:if="${param.registered}" class="alert alert-success" role="alert">
+            Đăng ký thành công! Vui lòng đăng nhập.
+        </div>
+        
         <form th:action="@{/login}" method="post">
             <div class="mb-3">
                 <label for="email" class="form-label">Email</label>
@@ -62,6 +66,9 @@
         </form>
         
         <div class="mt-3 text-center">
+            <small class="text-muted">Chưa có tài khoản? <a th:href="@{/register}">Đăng ký ngay</a></small>
+        </div>
+        <div class="mt-2 text-center">
             <small class="text-muted">Ví dụ: admin.test@example.com / 1234</small>
         </div>
     </div>

@@ -80,6 +80,9 @@
             <main class="col-md-10 ms-sm-auto px-md-4">
                 <div class="d-flex justify-content-between flex-wrap flex-md-nowrap align-items-center pt-3 pb-2 mb-3 border-bottom">
                     <h1 class="h2">Teams</h1>
+                    <a th:href="@{/teams/create}" class="btn btn-primary">
+                        <i class="bi bi-plus-circle"></i> New Team
+                    </a>
                 </div>
                 
                 <div class="row">
@@ -93,9 +96,14 @@
                                 <p class="card-text text-muted">
                                     Team ID: <span th:text="${team.teamId}"></span>
                                 </p>
-                                <a th:href="@{/teams/{id}(id=${team.teamId})}" class="btn btn-primary">
-                                    <i class="bi bi-arrow-right"></i> Xem chi tiết
-                                </a>
+                                <div class="d-flex gap-2">
+                                    <a th:href="@{/teams/{id}(id=${team.teamId})}" class="btn btn-primary btn-sm">
+                                        <i class="bi bi-eye"></i> View
+                                    </a>
+                                    <a th:href="@{/teams/{id}/edit(id=${team.teamId})}" class="btn btn-warning btn-sm">
+                                        <i class="bi bi-pencil"></i> Edit
+                                    </a>
+                                </div>
                             </div>
                         </div>
                     </div>

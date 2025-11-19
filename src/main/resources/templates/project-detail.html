@@ -73,11 +73,22 @@
                         <a th:href="@{/projects}" class="btn btn-outline-secondary">
                             <i class="bi bi-arrow-left"></i> Back to Projects
                         </a>
+                        <a th:href="@{/projects/{id}/edit(id=${project.projectId})}" class="btn btn-warning">
+                            <i class="bi bi-pencil"></i> Edit
+                        </a>
+                        <form th:action="@{/projects/{id}/delete(id=${project.projectId})}" method="post" style="display: inline;">
+                            <button type="submit" class="btn btn-danger" onclick="return confirm('Bạn có chắc muốn xóa project này? Tất cả tasks trong project cũng sẽ bị xóa!')">
+                                <i class="bi bi-trash"></i> Delete
+                            </button>
+                        </form>
                         <a th:href="@{/tasks/create?projectId={id}(id=${project.projectId})}" class="btn btn-primary">
                             <i class="bi bi-plus-circle"></i> New Task
                         </a>
                     </div>
                 </div>
+
+                <div th:if="${projectSuccess}" class="alert alert-success" role="alert" th:text="${projectSuccess}"></div>
+                <div th:if="${projectError}" class="alert alert-danger" role="alert" th:text="${projectError}"></div>
                 
                 <div class="card mb-4" th:if="${project}">
                     <div class="card-header">
@@ -96,18 +107,54 @@
                         <h5>Project Members</h5>
                     </div>
                     <div class="card-body">
+                        <form class="row g-2 align-items-end mb-4" th:action="@{/projects/{projectId}/members(projectId=${project.projectId})}" method="post">
+                            <div class="col-md-5">
+                                <label for="projectMemberUser" class="form-label">Thành viên</label>
+                                <select id="projectMemberUser" class="form-select" name="userId" required>
+                                    <option value="" disabled selected>Chọn thành viên</option>
+                                    <option th:each="teamMember : ${teamMembers}" th:value="${teamMember.user.userId}"
+                                            th:text="${teamMember.user.fullName + ' (' + teamMember.user.email + ')'}"></option>
+                                </select>
+                            </div>
+                            <div class="col-md-4">
+                                <label for="projectMemberRole" class="form-label">Vai trò</label>
+                                <select id="projectMemberRole" class="form-select" name="roleId" required>
+                                    <option value="" disabled selected>Chọn vai trò</option>
+                                    <option th:each="role : ${roles}" th:value="${role.roleId}" th:text="${role.name}"></option>
+                                </select>
+                            </div>
+                            <div class="col-md-3">
+                                <button type="submit" class="btn btn-primary w-100">
+                                    <i class="bi bi-person-plus"></i> Thêm thành viên
+                                </button>
+                            </div>
+                        </form>
                         <div class="table-responsive">
                             <table class="table table-hover">
                                 <thead>
                                     <tr>
-                                        <th>User</th>
-                                        <th>Role</th>
+                                        <th>Thành viên</th>
+                                        <th>Vai trò</th>
+                                        <th class="text-end">Thao tác</th>
                                     </tr>
                                 </thead>
                                 <tbody>
                                     <tr th:each="member : ${members}">
-                                        <td th:text="${member.user.fullName}"></td>
+                                        <td>
+                                            <div class="fw-semibold" th:text="${member.user.fullName}"></div>
+                                            <div class="text-muted" th:text="${member.user.email}"></div>
+                                        </td>
                                         <td><span class="badge bg-secondary" th:text="${member.role.name}"></span></td>
+                                        <td class="text-end">
+                                            <form th:action="@{/projects/{projectId}/members/{userId}/remove(projectId=${project.projectId}, userId=${member.user.userId})}" method="post" class="d-inline">
+                                                <button type="submit" class="btn btn-sm btn-outline-danger" onclick="return confirm('Bạn có chắc muốn xóa thành viên này khỏi project?')">
+                                                    <i class="bi bi-person-dash"></i> Xóa
+                                                </button>
+                                            </form>
+                                        </td>
+                                    </tr>
+                                    <tr th:if="${#lists.isEmpty(members)}">
+                                        <td colspan="3" class="text-center text-muted">Project chưa có thành viên nào.</td>
                                     </tr>
                                 </tbody>
                             </table>
@@ -120,6 +167,41 @@
                         <h5>Tasks in this Project</h5>
                     </div>
                     <div class="card-body">
+                        <form class="row g-2 align-items-end mb-4" th:action="@{/projects/{projectId}/tasks(projectId=${project.projectId})}" method="post">
+                            <div class="col-md-4">
+                                <label for="taskTitle" class="form-label">Tiêu đề task</label>
+                                <input id="taskTitle" type="text" class="form-control" name="title" placeholder="Nhập tiêu đề" required>
+                            </div>
+                            <div class="col-md-4">
+                                <label for="taskDescription" class="form-label">Mô tả (tuỳ chọn)</label>
+                                <input id="taskDescription" type="text" class="form-control" name="description" placeholder="Mô tả ngắn">
+                            </div>
+                            <div class="col-md-2">
+                                <label for="taskStatus" class="form-label">Trạng thái</label>
+                                <select id="taskStatus" class="form-select" name="status">
+                                    <option value="Todo">Todo</option>
+                                    <option value="In Progress">In Progress</option>
+                                    <option value="Done">Done</option>
+                                </select>
+                            </div>
+                            <div class="col-md-2">
+                                <label for="taskPriority" class="form-label">Ưu tiên</label>
+                                <select id="taskPriority" class="form-select" name="priority">
+                                    <option value="Low">Low</option>
+                                    <option value="Normal" selected>Normal</option>
+                                    <option value="High">High</option>
+                                </select>
+                            </div>
+                            <div class="col-md-3">
+                                <label for="taskDueDate" class="form-label">Hạn hoàn thành</label>
+                                <input id="taskDueDate" type="date" class="form-control" name="dueDate">
+                            </div>
+                            <div class="col-md-3 ms-auto">
+                                <button type="submit" class="btn btn-success w-100">
+                                    <i class="bi bi-plus-lg"></i> Tạo task
+                                </button>
+                            </div>
+                        </form>
                         <div class="table-responsive">
                             <table class="table table-hover">
                                 <thead>
@@ -152,6 +234,9 @@
                                                 <i class="bi bi-eye"></i> View
                                             </a>
                                         </td>
+                                    </tr>
+                                    <tr th:if="${#lists.isEmpty(tasks)}">
+                                        <td colspan="5" class="text-center text-muted">Project chưa có task nào.</td>
                                     </tr>
                                 </tbody>
                             </table>
